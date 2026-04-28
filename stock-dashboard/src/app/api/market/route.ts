@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import yahooFinance from 'yahoo-finance2';
+import YahooFinance from 'yahoo-finance2';
 
 // Force dynamic execution for live data
 export const dynamic = 'force-dynamic';
@@ -31,6 +31,8 @@ const SYMBOLS = [
 export async function GET() {
   try {
     const rawSymbols = SYMBOLS.map(s => s.sym);
+    // Initialize YahooFinance
+    const yahooFinance = new YahooFinance();
     // Batch query to Yahoo Finance
     const quotes = await yahooFinance.quote(rawSymbols);
 
