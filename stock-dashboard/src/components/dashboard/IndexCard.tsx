@@ -8,15 +8,16 @@ interface IndexData {
   changePercent: number;
 }
 
-export function IndexCard({ data }: { data: IndexData }) {
+export function IndexCard({ data, active, onClick }: { data: IndexData, active?: boolean, onClick?: () => void }) {
   const isPositive = data.change >= 0;
   const tc = isPositive ? 'text-[#089981]' : 'text-[#f23645]';
   const bg = isPositive ? 'bg-[#089981]' : 'bg-[#f23645]';
+  const activeStyles = active ? 'bg-white/5 border-l-2 border-[#00e676]' : 'hover:bg-white/[0.02] border-l-2 border-transparent';
 
   const formatNum = (num: number, dec = 2) => num.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
   return (
-    <div className="flex justify-between items-center py-2.5 px-2 hover:bg-white/[0.02] rounded cursor-pointer transition">
+    <div onClick={onClick} className={`flex justify-between items-center py-2.5 px-2 rounded cursor-pointer transition ${activeStyles}`}>
       <div className="flex items-center gap-3">
         <div className={`h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm ${bg}`}>
           {data.name.substring(0, 2).toUpperCase()}

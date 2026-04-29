@@ -12,8 +12,11 @@ export function NewsCard({ data }: { data: NewsData }) {
     const pubDate = new Date(data.publishedAt);
     const now = new Date();
     const diff = now.getTime() - pubDate.getTime();
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    if (hours < 1) return 'Just now';
+    const minutes = Math.floor(diff / (1000 * 60));
+    const hours = Math.floor(minutes / 60);
+    
+    if (minutes < 1) return '<1 minute ago';
+    if (minutes < 60) return `${minutes} minutes ago`;
     if (hours < 24) return `${hours} hours ago`;
     const days = Math.floor(hours / 24);
     if (days === 1) return 'yesterday';

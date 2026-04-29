@@ -9,7 +9,6 @@ const SYMBOLS = [
   { sym: '^NSEI', id: 'NIFTY 50' },
   { sym: '^BSESN', id: 'SENSEX' },
   { sym: '^NSEBANK', id: 'BANK NIFTY' },
-  { sym: '^CNXIT', id: 'NIFTY IT' },
   { sym: '^CNXAUTO', id: 'NIFTY AUTO' },
   // Stocks
   { sym: 'RELIANCE.NS', id: 'RELIANCE' },

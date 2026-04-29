@@ -1,42 +1,80 @@
 import { NextResponse } from 'next/server';
 import YahooFinance from 'yahoo-finance2';
 
-export const revalidate = 30; // 30 seconds ISR
+export const dynamic = 'force-dynamic';
 
 const STOCKS = [
-  { sym: 'RELIANCE.NS', id: 'RELIANCE', sector: 'Energy' },
-  { sym: 'TCS.NS', id: 'TCS', sector: 'Technology' },
-  { sym: 'INFY.NS', id: 'INFY', sector: 'Technology' },
-  { sym: 'WIPRO.NS', id: 'WIPRO', sector: 'Technology' },
-  { sym: 'TECHM.NS', id: 'TECHM', sector: 'Technology' },
-  { sym: 'HCLTECH.NS', id: 'HCLTECH', sector: 'Technology' },
-  { sym: 'HDFCBANK.NS', id: 'HDFCBANK', sector: 'Finance' },
-  { sym: 'ICICIBANK.NS', id: 'ICICI', sector: 'Finance' },
-  { sym: 'AXISBANK.NS', id: 'AXIS', sector: 'Finance' },
-  { sym: 'SBIN.NS', id: 'SBI', sector: 'Finance' },
-  { sym: 'KOTAKBANK.NS', id: 'KOTAK', sector: 'Finance' },
-  { sym: 'BAJFINANCE.NS', id: 'BAJFINANCE', sector: 'Finance' },
-  { sym: 'ITC.NS', id: 'ITC', sector: 'Consumer' },
-  { sym: 'HUL.NS', id: 'HUL', sector: 'Consumer' },
-  { sym: 'TITAN.NS', id: 'TITAN', sector: 'Consumer' },
-  { sym: 'NESTLEIND.NS', id: 'NESTLE', sector: 'Consumer' },
-  { sym: 'TATAMOTORS.NS', id: 'TATAMOTORS', sector: 'Automotive' },
-  { sym: 'M&M.NS', id: 'M&M', sector: 'Automotive' },
-  { sym: 'MARUTI.NS', id: 'MARUTI', sector: 'Automotive' },
-  { sym: 'BAJAJ-AUTO.NS', id: 'BAJAJAUTO', sector: 'Automotive' },
-  { sym: 'LT.NS', id: 'L&T', sector: 'Industrials' },
-  { sym: 'ASIANPAINT.NS', id: 'ASIANPAINT', sector: 'Industrials' },
-  { sym: 'SUNPHARMA.NS', id: 'SUNPHARMA', sector: 'Healthcare' },
-  { sym: 'DRREDDY.NS', id: 'DRREDDY', sector: 'Healthcare' },
-  { sym: 'CIPLA.NS', id: 'CIPLA', sector: 'Healthcare' }
+  // 1. Banking & Financials
+  { sym: 'HDFCBANK.NS', id: 'HDFCBANK', sector: 'Banking & Financials' },
+  { sym: 'ICICIBANK.NS', id: 'ICICI', sector: 'Banking & Financials' },
+  { sym: 'AXISBANK.NS', id: 'AXIS', sector: 'Banking & Financials' },
+  { sym: 'KOTAKBANK.NS', id: 'KOTAK', sector: 'Banking & Financials' },
+  { sym: 'SBIN.NS', id: 'SBI', sector: 'Banking & Financials' },
+  { sym: 'INDUSINDBK.NS', id: 'INDUSIND', sector: 'Banking & Financials' },
+  { sym: 'BAJFINANCE.NS', id: 'BAJFIN', sector: 'Banking & Financials' },
+  { sym: 'BAJAJFINSV.NS', id: 'BAJFINSV', sector: 'Banking & Financials' },
+  { sym: 'SBILIFE.NS', id: 'SBILIFE', sector: 'Banking & Financials' },
+  { sym: 'HDFCLIFE.NS', id: 'HDFCLIFE', sector: 'Banking & Financials' },
+
+  // 2. IT Sector
+  { sym: 'TCS.NS', id: 'TCS', sector: 'IT Sector' },
+  { sym: 'INFY.NS', id: 'INFY', sector: 'IT Sector' },
+  { sym: 'HCLTECH.NS', id: 'HCL', sector: 'IT Sector' },
+  { sym: 'WIPRO.NS', id: 'WIPRO', sector: 'IT Sector' },
+  { sym: 'TECHM.NS', id: 'TECHM', sector: 'IT Sector' },
+  { sym: 'LTIM.NS', id: 'LTIM', sector: 'IT Sector' },
+
+  // 3. Energy & Oil
+  { sym: 'RELIANCE.NS', id: 'RELIANCE', sector: 'Energy & Oil' },
+  { sym: 'ONGC.NS', id: 'ONGC', sector: 'Energy & Oil' },
+  { sym: 'BPCL.NS', id: 'BPCL', sector: 'Energy & Oil' },
+
+  // 4. Auto Sector
+  { sym: 'MARUTI.NS', id: 'MARUTI', sector: 'Auto Sector' },
+  { sym: 'M&M.NS', id: 'M&M', sector: 'Auto Sector' },
+  { sym: 'TATAMOTORS.NS', id: 'TATAMTR', sector: 'Auto Sector' },
+  { sym: 'BAJAJ-AUTO.NS', id: 'BAJAJAUT', sector: 'Auto Sector' },
+  { sym: 'HEROMOTOCO.NS', id: 'HEROMOTO', sector: 'Auto Sector' },
+  { sym: 'EICHERMOT.NS', id: 'EICHER', sector: 'Auto Sector' },
+
+  // 5. FMCG (Consumer Goods)
+  { sym: 'HINDUNILVR.NS', id: 'HUL', sector: 'FMCG (Consumer Goods)' },
+  { sym: 'ITC.NS', id: 'ITC', sector: 'FMCG (Consumer Goods)' },
+  { sym: 'NESTLEIND.NS', id: 'NESTLE', sector: 'FMCG (Consumer Goods)' },
+  { sym: 'BRITANNIA.NS', id: 'BRITANNIA', sector: 'FMCG (Consumer Goods)' },
+  { sym: 'TATACONSUM.NS', id: 'TATACONSUM', sector: 'FMCG (Consumer Goods)' },
+
+  // 6. Infrastructure & Cement
+  { sym: 'LT.NS', id: 'L&T', sector: 'Infrastructure & Cement' },
+  { sym: 'ULTRACEMCO.NS', id: 'ULTRACEM', sector: 'Infrastructure & Cement' },
+  { sym: 'GRASIM.NS', id: 'GRASIM', sector: 'Infrastructure & Cement' },
+
+  // 7. Pharma & Healthcare
+  { sym: 'SUNPHARMA.NS', id: 'SUNPHARMA', sector: 'Pharma & Healthcare' },
+  { sym: 'DRREDDY.NS', id: 'DRREDDY', sector: 'Pharma & Healthcare' },
+  { sym: 'CIPLA.NS', id: 'CIPLA', sector: 'Pharma & Healthcare' },
+  { sym: 'APOLLOHOSP.NS', id: 'APOLLO', sector: 'Pharma & Healthcare' },
+
+  // 8. Telecom & Others
+  { sym: 'BHARTIARTL.NS', id: 'BHARTIARTL', sector: 'Telecom & Others' },
+  { sym: 'ADANIENT.NS', id: 'ADANIENT', sector: 'Telecom & Others' },
+  { sym: 'ADANIPORTS.NS', id: 'ADANIPORT', sector: 'Telecom & Others' },
+  { sym: 'POWERGRID.NS', id: 'POWERGRID', sector: 'Telecom & Others' },
+  { sym: 'NTPC.NS', id: 'NTPC', sector: 'Telecom & Others' },
+  { sym: 'COALINDIA.NS', id: 'COALIND', sector: 'Telecom & Others' },
+  { sym: 'JSWSTEEL.NS', id: 'JSWSTEEL', sector: 'Telecom & Others' },
+  { sym: 'TATASTEEL.NS', id: 'TATASTEEL', sector: 'Telecom & Others' },
+  { sym: 'HINDALCO.NS', id: 'HINDALCO', sector: 'Telecom & Others' },
+  { sym: 'DIVISLAB.NS', id: 'DIVISLAB', sector: 'Telecom & Others' },
+  { sym: 'ASIANPAINT.NS', id: 'ASIANPNT', sector: 'Telecom & Others' },
+  { sym: 'TITAN.NS', id: 'TITAN', sector: 'Telecom & Others' },
+  { sym: 'UPL.NS', id: 'UPL', sector: 'Telecom & Others' }
 ];
 
 const INDICES = [
   { sym: '^NSEI', id: 'NIFTY 50' },
   { sym: '^BSESN', id: 'SENSEX' },
-  { sym: '^NSEBANK', id: 'BANK NIFTY' },
-  { sym: '^CNXIT', id: 'NIFTY IT' },
-  { sym: '^CNXAUTO', id: 'NIFTY AUTO' },
+  { sym: '^NSEBANK', id: 'BANK NIFTY' }
 ];
 
 export async function GET() {
@@ -50,7 +88,7 @@ export async function GET() {
     // Fetch news
     const newsRes = await yahooFinance.search('Indian Stock Market', { newsCount: 6 });
     
-    // Process stocks
+    // Strictly enforce Indian Equities by mapping pristine Nifty 50 constituents structurally directly avoiding US Screener contamination
     const stocks = STOCKS.map(cfg => {
       const q = quotes.find(q => q.symbol === cfg.sym);
       return {
@@ -66,7 +104,7 @@ export async function GET() {
         low: q?.regularMarketDayLow || 0,
         prev: q?.regularMarketPreviousClose || 0
       };
-    }).sort((a, b) => b.marketCap - a.marketCap);
+    }).sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
 
     // Process indices
     const indices = INDICES.map(cfg => {

@@ -78,41 +78,50 @@ export const TreemapNode: React.FC<TreemapNodeProps> = ({ x, y, width, height, d
   const logoOnlyBadgeSize = Math.max(16, Math.min(badgeSize, width - 8, height - 8));
   const canShowLogo = hasVisibleLogo && minSide >= 20 && area >= 480 && logoOnlyBadgeSize >= 16;
   const canShowTextOnly =
-    width >= 54 &&
+    width >= 40 &&
     height >= 20 &&
     area >= 700 &&
-    estimatedTickerWidth <= width - 10 &&
+    estimatedTickerWidth <= width - 6 &&
     textOnlyHeightNeed <= height;
+    
   const canShowTextAndPercent =
-    width >= 72 &&
+    width >= 56 &&
     height >= 34 &&
     area >= 1100 &&
-    Math.max(estimatedTickerWidth, estimatedChangeWidth) <= width - 12 &&
+    Math.max(estimatedTickerWidth, estimatedChangeWidth) <= width - 8 &&
     textPercentHeightNeed <= height;
+
   const canShowFull =
     canShowLogo &&
     canShowTextAndPercent &&
-    width >= 92 &&
-    aspectRatio >= 0.55 &&
-    Math.max(estimatedTickerWidth, estimatedChangeWidth, fullBadgeSize) <= width - 14 &&
+    width >= 64 && 
+    Math.max(estimatedTickerWidth, estimatedChangeWidth, fullBadgeSize) <= width - 10 &&
     fullBadgeSize + symbolFontSize + changeFontSize + baseGap * 2 + baseVerticalPadding <= height;
 
-  const displayMode: 'full' | 'logo' | 'textPercent' | 'text' | 'none' = canShowFull
-    ? 'full'
-    : canShowLogo
-      ? 'logo'
-      : canShowTextAndPercent
-        ? 'textPercent'
-        : canShowTextOnly
-          ? 'text'
-          : 'none';
+  const canShowLogoAndText = 
+    canShowLogo &&
+    width >= 45 &&
+    estimatedTickerWidth <= width - 6 &&
+    fullBadgeSize + symbolFontSize + baseGap + baseVerticalPadding <= height;
 
-  const showBadge = displayMode === 'full' || displayMode === 'logo';
-  const showTicker = displayMode === 'full' || displayMode === 'textPercent' || displayMode === 'text';
+  const displayMode: 'full' | 'logoText' | 'logo' | 'textPercent' | 'text' | 'none' = canShowFull
+    ? 'full'
+    : canShowLogoAndText
+      ? 'logoText'
+      : canShowLogo
+        ? 'logo'
+        : canShowTextAndPercent
+          ? 'textPercent'
+          : canShowTextOnly
+            ? 'text'
+            : 'none';
+
+  const showBadge = displayMode === 'full' || displayMode === 'logo' || displayMode === 'logoText';
+  const showTicker = displayMode === 'full' || displayMode === 'textPercent' || displayMode === 'text' || displayMode === 'logoText';
   const showChange = displayMode === 'full' || displayMode === 'textPercent';
   const isShallowTextTile = showTicker && height < 64;
   const contentGap = showBadge ? baseGap : 1;
-  const compactText = density === 'small' || width < 115 || aspectRatio < 0.85;
+  const compactText = density === 'small' || width < 115 || (width / Math.max(height, 1)) < 0.85;
   const visibleBadgeSize = showBadge
     ? displayMode === 'logo'
       ? logoOnlyBadgeSize

@@ -14,3 +14,36 @@ model User {
   fullName  String?
   createdAt DateTime @default(now())
 }
+
+model StockIndex {
+  id           String              @id @default(uuid())
+  code         String              @unique // "NIFTY50"
+  name         String
+  exchange     String              // "NSE"
+  createdAt    DateTime            @default(now())
+  constituents IndexConstituent[]
+}
+
+model IndexConstituent {
+  id           String      @id @default(uuid())
+  indexId      String
+  index        StockIndex  @relation(fields: [indexId], references: [id])
+  symbol       String
+  companyName  String
+  sector       String
+  weightage    Float       @default(0)
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([indexId, symbol])
+}
+
+model StockPrice {
+  symbol        String   @id
+  price         Float
+  change        Float
+  changePercent Float
+  marketCap     Float
+  updatedAt     DateTime @updatedAt
+}
